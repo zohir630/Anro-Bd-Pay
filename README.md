@@ -1,108 +1,186 @@
 <div align="center">
 
-<img src="assets/logo-user.png" width="120" alt="Anro BD Pay">
-
 # Anro BD Pay
 
-**কেনাকাটা আর পেমেন্ট, এক অ্যাপেই।**
-তিনটা অ্যাপ, একটাই শপ: ক্রেতা, এজেন্ট আর অ্যাডমিন।
+**Shop smart. Pay easy.**
 
-![Platform](https://img.shields.io/badge/platform-Android-2e7d32?style=for-the-badge&logo=android&logoColor=white)
-![Backend](https://img.shields.io/badge/backend-Firebase-f9a825?style=for-the-badge&logo=firebase&logoColor=white)
-![Built with](https://img.shields.io/badge/built%20with-Sketchware%20Pro-3f4742?style=for-the-badge)
-![Language](https://img.shields.io/badge/ভাষা-বাংলা%20%7C%20English-2e7d32?style=for-the-badge)
+A fashion e-commerce app with a built-in digital wallet, plus the Agent and Admin apps that run the marketplace behind it.
 
-[![Stars](https://img.shields.io/github/stars/YOUR_GITHUB_USERNAME/YOUR_REPO?style=social)](https://github.com/YOUR_GITHUB_USERNAME/YOUR_REPO/stargazers)
-[![Downloads](https://img.shields.io/github/downloads/YOUR_GITHUB_USERNAME/YOUR_REPO/total?label=downloads&color=2e7d32)](https://github.com/YOUR_GITHUB_USERNAME/YOUR_REPO/releases)
-[![Release](https://img.shields.io/github/v/release/YOUR_GITHUB_USERNAME/YOUR_REPO?color=2e7d32)](https://github.com/YOUR_GITHUB_USERNAME/YOUR_REPO/releases/latest)
+![Platform](https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white)
+![Language](https://img.shields.io/badge/language-Java-007396?logo=openjdk&logoColor=white)
+![Backend](https://img.shields.io/badge/backend-Firebase-FFCA28?logo=firebase&logoColor=black)
+![Apps](https://img.shields.io/badge/apps-3-16a34a)
+![Status](https://img.shields.io/badge/status-active-16a34a)
 
-[**⬇ ডাউনলোড**](https://github.com/YOUR_GITHUB_USERNAME/YOUR_REPO/releases/latest) · [ওয়েবসাইট](YOUR_WEBSITE_LINK) · [Facebook](YOUR_FACEBOOK_LINK)
+[Download](#download) · [Features](#features) · [Architecture](#architecture) · [Data model](#data-model) · [Build](#build-from-source) · [Roadmap](#roadmap)
 
 </div>
 
 ---
 
-## আমাদের তিনটা অ্যাপ
+## Overview
 
-<table>
-<tr>
-<td align="center" width="33%">
-<img src="assets/logo-user.png" width="96" alt="Anro BD Pay"><br>
-<b>Anro BD Pay</b><br>
-<sub>ক্রেতাদের জন্য</sub><br>
-<code>com.anro.bikreta</code>
-</td>
-<td align="center" width="33%">
-<img src="assets/logo-agent.png" width="96" alt="Anro Agent"><br>
-<b>Anro Agent</b><br>
-<sub>এজেন্টদের জন্য</sub><br>
-<code>com.anro.bikreta.agent</code>
-</td>
-<td align="center" width="33%">
-<img src="assets/logo-admin.png" width="96" alt="Anro Admin"><br>
-<b>Anro Admin</b><br>
-<sub>শুধু অ্যাডমিনের জন্য</sub><br>
-<code>com.anro.bikreta.admin</code>
-</td>
-</tr>
-</table>
+Anro BD Pay is a three-app system on one Firebase project:
 
-| অ্যাপ | কী করে |
+| App | Package | Audience | Purpose |
+|---|---|---|---|
+| **Anro BD Pay** | `com.anro.bikreta` | Customers | Browse, buy, pay with wallet, track orders |
+| **Anro Agent** | `com.anro.bikreta.agent` | Sellers | Post products, wait for approval, sell through the shop |
+| **Anro Admin** | `com.anro.bikreta.admin` | Operators | Orders, money, agents, offers, app updates |
+
+Everything is built as native Android: the layout shell comes from Sketchware, and the product itself (screens, animations, logic) is hand-written Java.
+
+| | Shop | Agent | Admin |
+|---|---|---|---|
+| Java files | 39 | 6 | 17 |
+| Lines of Java | ~14,500 | ~1,600 | ~6,600 |
+
+## Features
+
+### Shop app (customers)
+
+- **Storefront**: live greeting and balance, category row, search with sort and filter, 3-per-row product grid, and a special-offers banner.
+- **Offers page**: only discounted products, biggest discount first, with the original price struck through.
+- **Cart and checkout**: per-user cart, size and variant options, quantity, delivery details, saved address, and coupon codes (percent or flat, with min, max, expiry and one-time use).
+- **Product pages**: gallery, ratings and reviews (one per user), recently viewed, "you may also like", and share through any app.
+- **Wallet**:
+  - live balance
+  - add money with bKash, Nagad and international methods (amount plus transaction ID)
+  - withdraw requests
+  - full history for withdrawals, deposits and transfers
+- **QR payments**: show *My QR* or scan another user's code and send money wallet-to-wallet. The QR encoder and decoder are written from scratch in pure Java, with no QR library, and handle rotation and perspective.
+- **Order tracking**: Placed, Confirmed, Shipped, Delivered, updated live from the admin side.
+- **Bonus and offer cards**: a popup opens when the admin sends a bonus. A counting amount, Claim button and coupon copy. Claiming is transactional, so it can only happen once and only before expiry.
+- **In-app notifications** for orders, withdrawals and deposits, with no push service needed.
+- **In-app updates**: checks the published version and offers a download, with an option to force an update.
+- **Offline handling**, maintenance mode, saved login accounts and profile pictures assigned by the admin.
+
+### Agent app (sellers)
+
+- Sign up, pay the agent fee, wait for approval.
+- Gate screen reacts live to status: unpaid, pending, active, blocked.
+- Post products with multiple images, choosing from admin-defined categories only.
+- Images upload straight to the shop's GitHub repository, with credentials supplied remotely by the admin.
+- Track each post: pending, published or rejected.
+
+### Admin app (operators)
+
+- **Order desk**: confirm, ship, deliver, cancel and return. Profit is credited to the seller on delivery.
+- **Money**: approve or reject deposits, add or deduct balances, full payment ledger and per-seller statements.
+- **Agents**: approve fees, activate, block or delete agents, publish or reject their posts.
+- **Marketing**: bonus and offer cards to one user or everyone, coupons, notices and banners.
+- **Catalog**: categories with images, payment numbers, delivery charges.
+- **Settings as data**: maintenance mode, minimum version, deposit rules and support contacts, all editable without shipping a new build.
+- **Release tool**: upload a new APK as a GitHub release and publish the version info for in-app updates.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Android
+        S[Anro BD Pay<br/>customers]
+        G[Anro Agent<br/>sellers]
+        A[Anro Admin<br/>operators]
+    end
+    subgraph Firebase
+        AU[Authentication]
+        DB[(Realtime Database)]
+    end
+    GH[(GitHub<br/>images + APK releases)]
+
+    S --> AU
+    G --> AU
+    A --> AU
+    S <--> DB
+    G <--> DB
+    A <--> DB
+    G -- product images --> GH
+    A -- APK release --> GH
+    S -- update check --> DB
+    S -. download .-> GH
+```
+
+**Design principles**
+
+- **One database, three clients.** The apps share a single Firebase project, so an admin action (confirming an order, publishing a post, sending a bonus) appears in the user's app within a moment.
+- **Config over code.** Behaviour such as maintenance mode, deposit rules and delivery charges lives under `Settings/*` and is read at runtime.
+- **Transactions for money.** Balance changes use Firebase transactions, never read-modify-write. Bonus claims also flip a status flag first, so a card cannot be claimed twice.
+- **No heavy dependencies.** The QR stack, avatar rendering, update flow and UI kit are in-house classes.
+
+### Source layout (shop app)
+
+```
+data/files/java/
+├── BikretaApp.java        application class
+├── AppGate.java           maintenance, version gate, notices
+├── HomeUi / HomeFilter    storefront and search
+├── ProductUi / OrderUi    product page and checkout
+├── CartUi / CouponUi      cart and promo codes
+├── WalletUi / AddMoneyUi  wallet and deposits
+├── QrPay / QrCode / QrDecoder / ScanActivity   QR payments
+├── BonusOffer             bonus and offer popup
+├── InAppNotify            live order notifications
+├── UpdateChecker          in-app updates
+└── Kit / AppUi            shared UI building blocks
+```
+
+## Data model
+
+Realtime Database top-level nodes:
+
+| Node | Holds |
 |---|---|
-| **Anro BD Pay** | অফার দেখা, কার্টে রাখা, অর্ডার করা, ওয়ালেটে টাকা রাখা, QR দিয়ে অন্য ইউজারকে পাঠানো। |
-| **Anro Agent** | প্রোডাক্টের ছবি (চারটি পর্যন্ত), নাম, দাম, ক্যাটাগরি আর বিবরণ দিয়ে পোস্ট করা। মোট, লাইভ, অপেক্ষায় আর বাতিল প্রোডাক্টের হিসাব দেখা। |
-| **Anro Admin** | এজেন্টের পোস্ট যাচাই করে অনুমোদন দেওয়া, অর্ডার, ডিপোজিট আর ইউজার সামলানো। |
+| `User/{uid}` | profile, balance, address, avatar, ban flag |
+| `Add/{id}` | shop products |
+| `Order/{id}` | orders and their status |
+| `Deposit/{id}` | add-money requests |
+| `Request/{id}` | withdraw requests |
+| `Transfer/{id}` | QR wallet-to-wallet records |
+| `Bonus/{uid}/{id}` | bonus and offer cards |
+| `Coupon/{id}` | promo codes |
+| `Review/{product}/{uid}` | ratings and reviews |
+| `Agents`, `AgentPosts` | seller accounts and their pending posts |
+| `Categories` | admin-managed categories |
+| `Settings/*` | app, payment and delivery configuration |
+| `AppUpdate` | latest published version for in-app updates |
 
-## কীভাবে চলে
+## Download
 
-<div align="center">
-<img src="assets/how-it-works.png" width="520" alt="তিন অ্যাপ কীভাবে একসঙ্গে কাজ করে">
-</div>
+Get the latest builds from the project's releases or download page:
 
-1. **এজেন্ট** প্রোডাক্ট পোস্ট করেন।
-2. **অ্যাডমিন** দেখে যাচাই করেন, তারপর অনুমোদন দেন।
-3. অনুমোদনের পর প্রোডাক্ট শপে লাইভ হয়, **ক্রেতা** খুঁজে পান, কার্টে রাখেন, অর্ডার করেন।
+- **Anro BD Pay**: `[SHOP APK LINK]`
+- **Anro Agent**: `[AGENT APK LINK]`
 
-অনুমোদনের আগে প্রোডাক্ট শপে দেখা যায় না।
+Requires Android `[MIN VERSION]`+. Enable *Install unknown apps* for your browser, open the file and install.
 
-## ফিচার
+## Build from source
 
-- 🛍 প্রোডাক্ট ব্রাউজ, সার্চ, ক্যাটাগরি আর স্পেশাল অফার
-- 🛒 কার্ট ও দ্রুত অর্ডার
-- 💳 ওয়ালেট: জমা, উইথড্র
-- 🔳 QR পেমেন্ট
-- 🧾 অর্ডার ও লেনদেনের হিস্টোরি
-- 📊 এজেন্ট ড্যাশবোর্ড
-- 🔔 নোটিশ ও অ্যাপ আপডেটের জানান
+Each folder is a Sketchware Pro project export.
 
-## ইনস্টল করবেন যেভাবে
+1. Install [Sketchware Pro](https://github.com/Sketchware-Pro/Sketchware-Pro) on an Android device.
+2. Restore the project zip: `AnroBdPay`, `AnroAgent` and `AnroAdmin`.
+3. Create a Firebase project and add the three package names listed above.
+4. Enable **Authentication** (Email/Password and Google) and **Realtime Database**.
+5. Put each app's `google-services.json` in its project.
+6. Create `Settings/*` nodes from the Admin app's settings screens.
+7. Build and sign all three apps. Releases must use the same signing key, otherwise in-app updates are refused by Android.
 
-1. [Releases](https://github.com/YOUR_GITHUB_USERNAME/YOUR_REPO/releases/latest) পেজ থেকে APK নামান।
-2. ফোন "অজানা উৎস থেকে ইনস্টল" নিয়ে জিজ্ঞেস করলে Settings-এ গিয়ে ব্রাউজার বা ফাইল ম্যানেজারকে অনুমতি দিন।
-3. **Install** চাপুন, অ্যাপ খুলে সাইন আপ করুন।
+> Keep keystores, Firebase config and GitHub tokens out of version control.
 
-> Google Play-র বাইরে থেকে নামানো APK ইনস্টলের সময় অ্যান্ড্রয়েড সতর্কবার্তা দেখায়। শুধু এই রিপোজিটরির Releases পেজ থেকেই নামান।
+## Roadmap
 
-## রেটিং ও মতামত
+- [ ] Move balance-changing operations (deposit approval, bonus claim, transfers) into server-side Cloud Functions
+- [ ] Route product image uploads through a backend instead of a client-held token
+- [ ] Pagination for the product list as the catalog grows
+- [ ] Push notifications for order updates
+- [ ] Automated tests for the pure-Java modules (QR codec, coupon rules)
+- [ ] Migrate the Sketchware shell to Gradle for CI builds
 
-আমরা কোনো বানানো রেটিং দেখাই না। অ্যাপ ভালো লাগলে এই রিপোজিটরিতে ⭐ **Star** দিন, আর মতামত বা সমস্যা জানাতে [Issues](https://github.com/YOUR_GITHUB_USERNAME/YOUR_REPO/issues) পেজে লিখুন।
+## Author
 
-## প্রযুক্তি
+Built and maintained by **[YOUR NAME]**.
+Contact: `[EMAIL / TELEGRAM]`
 
-| | |
-|---|---|
-| প্ল্যাটফর্ম | Android |
-| তৈরি | Sketchware Pro |
-| ব্যাকএন্ড | Firebase (Authentication, Realtime Database) |
-| ছবি রাখা | GitHub |
+## License
 
-## যোগাযোগ
-
-- Facebook: https://www.facebook.com/share/152wr9Cd5wy/
-- WhatsApp: +8801856591506
-
----
-
-<div align="center">
-<sub>© 2026 Anro BD Pay</sub>
-</div>
+`[CHOOSE A LICENSE]`. All rights reserved unless stated otherwise.
