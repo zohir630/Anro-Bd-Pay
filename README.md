@@ -178,9 +178,9 @@ Each folder is a Sketchware Pro project export.
 
 ## Author
 
-Built and maintained by **[YOUR NAME]**.
-Contact: `[EMAIL / TELEGRAM]`
+Built and maintained by **[Zahirul Islam Zohir]**.
+Contact: `[jibonmahmud630@gmail.com / @zohir630]`
 
 ## License
 
-`[CHOOSE A LICENSE]`. All rights reserved unless stated otherwise.
+`[Anro Bd Pay - Bikreta]`. All rights reserved unless stated otherwise.
